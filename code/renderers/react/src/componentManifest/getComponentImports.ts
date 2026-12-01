@@ -106,6 +106,23 @@ export function readExportDocs(reader: ExportReader, filePath: string, exportNam
     : undefined;
 }
 
+// Whether an app can import `importId` as written: relative paths and tsconfig `paths` aliases
+// only resolve inside the project that declares them.
+export const isPackageImport = (
+  importId: string | undefined,
+  storyFilePath: string | undefined
+) => {
+  if (!importId || importId.startsWith('.') || !storyFilePath) {
+    return false;
+  }
+  try {
+    cachedResolveImport(importId, { basedir: dirname(storyFilePath) });
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 /**
  * Collects all React component references used by a CSF story file and resolves as much import and
  * docgen information as possible.
@@ -217,7 +234,6 @@ export const getComponents = async ({
         };
 
         let path;
-        let isPackage = false;
         try {
           if (component.importId && storyFilePath) {
             path = cachedResolveImport(matchPath(component.importId, dirname(storyFilePath)), {
@@ -228,15 +244,10 @@ export const getComponents = async ({
           logger.debug(e);
         }
 
-        try {
-          if (component.importId && !component.importId.startsWith('.') && storyFilePath) {
-            // throws when it can not be resolved
-            cachedResolveImport(component.importId, { basedir: dirname(storyFilePath) });
-            isPackage = true;
-          }
-        } catch {}
-
-        const componentWithPackage = { ...component, isPackage };
+        const componentWithPackage = {
+          ...component,
+          isPackage: isPackageImport(component.importId, storyFilePath),
+        };
 
         // Core's resolver decides which file and export the engines document, as in every other
         // renderer. The ref keeps the story file's own import, which the import lines need.

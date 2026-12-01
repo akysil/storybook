@@ -461,6 +461,29 @@ test('keeps the story import for a private package that exports only subpaths', 
   expect(manifest?.import).toBe("import { Button } from './Button';");
 });
 
+test.each(['./icons', '@/components/icons'])(
+  'imports a story arg from %s by the package name, and an arg from a package by its own',
+  async (iconsImport) => {
+    const code = dedent`
+      import type { Meta } from '@storybook/react';
+      import { Clock } from 'lucide-react';
+      import { StarIcon } from '${iconsImport}';
+      import { Button } from './Button';
+
+      export default { title: 'Example/Button', component: Button } satisfies Meta<typeof Button>;
+
+      export const Primary = { args: { icon: StarIcon, badge: Clock } };
+    `;
+
+    const manifest = await getManifestForStory(code);
+
+    expect(manifest?.import).toBe(dedent`
+      import { Button, StarIcon } from 'some-package';
+      import { Clock } from 'lucide-react';
+    `);
+  }
+);
+
 test('component exported from other file', async () => {
   const code = withCSF3(dedent`
     export { Primary } from './other-file';

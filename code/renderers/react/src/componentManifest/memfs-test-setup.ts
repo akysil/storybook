@@ -41,6 +41,8 @@ export function setupMemfsMocks() {
       '@ds/header': './src/stories/Header.tsx',
       './Button': './src/stories/Button.tsx',
       './Header': './src/stories/Header.tsx',
+      'lucide-react': '/app/node_modules/lucide-react/dist/lucide-react.js',
+      'storybook/test': '/app/node_modules/storybook/dist/test/index.js',
     };
     if (pkg[id]) {
       return pkg[id];
