@@ -296,7 +296,7 @@ export function buildStoryDocsFromResolved({
   );
   // An arg value that kept the name another module gave it only compiles once the import block
   // names that module too. They come after the component refs, so a name both declare keeps the
-  // package import. A namespace keeps its source, since `packageName` exposes no module object.
+  // component's source. A namespace keeps its source, since `packageName` exposes no module object.
   const argRefs = storyEntries.imports.map((ref) => ({
     ...ref,
     isPackage: Boolean(ref.namespace) || isPackageImport(ref.importId, storyPath),
